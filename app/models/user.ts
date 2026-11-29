@@ -1,4 +1,4 @@
-import { Schema,model,models } from "mongoose";
+import { Schema, model, models } from "mongoose";
 
 
 
@@ -15,16 +15,21 @@ const UserSchema = new Schema({
         lowercase: true,
         trim: true,
     },
+    password: {
+        type: String,
+        required: true,
+    }
+    ,
     role: {
         type: String,
         enum: ["customer", "admin"],
         default: "customer",
     }
 },
-{
-    timestamps:true
-}
+    {
+        timestamps: true
+    }
 )
-const User=models.User || model("User",UserSchema)
+const User = models.User || model("User", UserSchema)
 
 export default User

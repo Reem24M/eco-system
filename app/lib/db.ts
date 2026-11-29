@@ -1,9 +1,9 @@
 import mongoose from "mongoose";
 
-const MONGODB_URI = process.env.MONGODB_URI!;
+const MONGO_URI = process.env.MONGO_URI!;
 
-if (!MONGODB_URI) {
-  throw new Error("Please define MONGODB_URI in .env.local");
+if (!MONGO_URI) {
+  throw new Error("Please define MONGO_URI in .env.local");
 }
 
 type MongooseCache = {
@@ -28,7 +28,7 @@ async function connectDB() {
   }
 
   if (!cached.promise) {
-    cached.promise = mongoose.connect(MONGODB_URI);
+    cached.promise = mongoose.connect(MONGO_URI);
   }
 
   cached.conn = await cached.promise;
