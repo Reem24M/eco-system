@@ -3,6 +3,7 @@ import User from "../models/user";
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { cookies } from "next/headers";
+
 export async function Register(req: Request) {
     try {
 
@@ -43,7 +44,7 @@ export async function Register(req: Request) {
         );
     } catch (error) {
         return Response.json(
-            { message: "Something went wrong", error },
+            { message: "Something went wrong" },
             { status: 500 }
         );
 
@@ -114,4 +115,13 @@ export async function Login(req: Request) {
             { status: 500 }
         );
     }
+}
+export async function Logout()
+{
+    const cookieStore= await cookies()
+    cookieStore.delete("token")
+     return Response.json(
+    { message: "Logged out successfully" },
+    { status: 200 }
+  );
 }
