@@ -93,3 +93,26 @@ export async function createOrder(request: Request, userId: string) {
     );
   }
 }
+export async function getMyOrders(userId: string) {
+  try {
+
+    await connectDB();
+    const orders =await Order.find({ user: userId })
+
+    if (orders.length === 0) {
+      return Response.json(
+        { message: "there is no orders for this user" },
+        { status: 404 }
+      );
+    }
+    return Response.json(
+      { message: "the orders", orders },
+      { status: 200 },
+    )
+  } catch (error) {
+    return Response.json(
+      { message: "Something went wrong" },
+      { status: 500 }
+    );
+  }
+}
