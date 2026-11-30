@@ -1,7 +1,15 @@
 import { createOrder } from "@/app/controllers/order.conttroller";
-
+import { GetUserId } from "@/app/lib/auth";
 
 export async function POST(req:Request)
 {
-    return createOrder(req)
+    const userId=await GetUserId();
+
+     if (!userId) {
+    return Response.json(
+      { message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+    return createOrder(req,userId);
 }
