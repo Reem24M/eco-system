@@ -8,8 +8,8 @@ export async function Register(req: Request) {
     try {
 
         const body = await req.json()
-        const { name, email, password } = body;
-        if (!name || !email || !password) {
+        const { name, email, password ,phone} = body;
+        if (!name || !email || !password || !phone) {
             return Response.json(
                 { message: "All fields are required" },
                 { status: 400 }
@@ -17,8 +17,8 @@ export async function Register(req: Request) {
         }
 
         await connectDB()
-
-        const exitemail = await User.findOne({ email })
+         const Email = email.trim().toLowerCase()
+        const exitemail = await User.findOne({ email: Email })
         if (exitemail) {
             return Response.json(
                 { message: "User already exists" },
@@ -28,8 +28,9 @@ export async function Register(req: Request) {
         const hashpass = await bcrypt.hash(password, 10)
         const user = await User.create({
             name,
-            email,
+            email: Email,
             password: hashpass,
+            phone
         })
         return Response.json(
             {
@@ -38,6 +39,7 @@ export async function Register(req: Request) {
                     id: user._id,
                     name: user.name,
                     email: user.email,
+                    phone: user.phone
                 },
             },
             { status: 201 }

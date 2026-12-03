@@ -1,3 +1,4 @@
+
 import connectDB from "../lib/db";
 import Product from "../models/product";
 import Order from "../models/order";
@@ -8,12 +9,44 @@ export async function createOrder(request: Request, userId: string) {
     await connectDB();
 
     const body = await request.json();
-    const { items } = body;
+    const { items, shippingAddress } = body;
+
+    // Validate shipping address
+    if (!shippingAddress || typeof shippingAddress !== "object") {
+      return Response.json(
+        { message: "Shipping address is required" },
+        { status: 400 }
+      );
+    }
+
+    const requiredAddressFields = [
+      "firstName",
+      "lastName",
+      "phone",
+      "street",
+      "building",
+      "city",
+      "state",
+      "country",
+    ];
+
+    const isValidAddress = requiredAddressFields.every(
+      (field) =>
+        typeof shippingAddress[field] === "string" &&
+        shippingAddress[field].trim().length > 0
+    );
+
+    if (!isValidAddress) {
+      return Response.json(
+        { message: "Invalid shipping address" },
+        { status: 400 }
+      );
+    }
 
     // Validate items
     if (!items || !Array.isArray(items) || items.length === 0) {
       return Response.json(
-        { message: "Items are required" },
+        { message: "Items are required items" },
         { status: 400 }
       );
     }
@@ -46,7 +79,7 @@ export async function createOrder(request: Request, userId: string) {
     // Check if all products exist
     if (products.length !== new Set(productIds).size) {
       return Response.json(
-        { message: "One or more products not found" },
+        { message: "One or more products not found" ,products},
         { status: 404 }
       );
     }
@@ -80,12 +113,14 @@ export async function createOrder(request: Request, userId: string) {
       user: userId,
       items: orderItems,
       totalPrice,
+      shippingAddress,
     });
 
     return Response.json(
       { message: "Order created successfully", order },
       { status: 201 }
     );
+
   } catch (error: any) {
     return Response.json(
       { message: error.message || "Something went wrong" },
@@ -93,6 +128,7 @@ export async function createOrder(request: Request, userId: string) {
     );
   }
 }
+
 export async function getMyOrders(userId: string) {
   try {
 
